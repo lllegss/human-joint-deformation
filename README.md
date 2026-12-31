@@ -1,8 +1,10 @@
 # Human Joint Deformation
 
-**人体関節の変形と折れ込み**　｜　[スキルをダウンロード](https://github.com/lllegss/human-joint-deformation/releases/latest/download/human-joint-deformation-skill.zip) · [スキル本文](skills/human-joint-deformation/SKILL.md) · [English](README.en.md) · [MIT](LICENSE)
+**[標準版をダウンロード（Python不要）](https://github.com/lllegss/human-joint-deformation/releases/latest/download/human-joint-deformation-skill.zip)** · [スキル本文](skills/human-joint-deformation/SKILL.md) · [English](README.en.md) · [MIT](LICENSE)
 
-3D人体モデルの関節を曲げたとき、どこまでが自然な折れ込みで、どこから直すべきかを判断するためのAIスキルです。肩、肘、手指、股関節、膝、足首、首や背骨などに使えます。判断手順はソフトを問わず、目視だけでも使えます。
+3D人体モデルの関節を曲げたとき、自然な折れ込みと修正が必要な変形を見分けるためのAIスキルです。肩、肘、手首、手指、股関節、膝、足首、首や背骨などに使えます。
+
+**標準版は `SKILL.md` と `LICENSE` の2ファイルだけです。** 画像を読めるAIにスキル本文とポーズの画像を渡せば、特定の3Dソフトやスクリプトを使わずに比較できます。
 
 | 状態 | 注目する点 |
 |---|---|
@@ -14,31 +16,33 @@
 
 ## 使い方
 
-Codex では、次のように依頼できます。
+標準版のZIPを展開し、使う環境に合わせて渡します。
+
+- **画像を使って相談する場合**　[SKILL.md](skills/human-joint-deformation/SKILL.md) を添付するか、本文を貼り付けます。基本姿勢・曲げる途中・深く曲げた姿勢・戻りの画像を同じ視点でそろえると、同じ箇所を追えます。
+- **[Agent Skills](https://agentskills.io/specification) 対応のAI**　展開した `human-joint-deformation` フォルダをスキルの保存先に置きます。Codex で全プロジェクトに使う場合は `$CODEX_HOME/skills/`、未設定なら `~/.codex/skills/` です。
+
+### 依頼例
 
 > $human-joint-deformation しゃがむ途中で股下が片側に引かれます。基本姿勢から戻りまで比較し、残していい接触と直すべき変形を分けてください。今回は調査だけで、モデルは変更しないでください。
 
 > $human-joint-deformation 腕を上げたときの肩先のくぼみを改善してください。原本と顔を保護し、まず補正を足さず、鎖骨・肩甲骨・上腕の連動を確認してください。
 
-上の ZIP を展開すると、`SKILL.md` を含む [スキルフォルダ](skills/human-joint-deformation) が入っています。[Agent Skills](https://agentskills.io/specification) 対応の AI にはこのフォルダ一式を渡します。Codex で全プロジェクトに使うには、このフォルダを `$CODEX_HOME/skills/` にコピーします。未設定の場合は `~/.codex/skills/` です。同名のフォルダがある場合は、手元の変更を確認してから更新してください。
+リグを直接動かしたり、モデルを編集したりするには、AIがそのモデルを操作できる環境が必要です。
 
-他の環境では [SKILL.md](skills/human-joint-deformation/SKILL.md) をレビュー手順として直接使えます。リグの操作や再生には、その環境でモデルを操作できる手段が必要です。モデルを共有できない場合は、同じ視点の基本姿勢・途中・最大屈曲・戻りの画像が役立ちます。
+### v0.1.0 からの更新
 
-## 任意の計測
+旧版に上書きすると古いスクリプトが残ります。手元の変更を確認し、旧フォルダをスキル保存先の外に退避してから、標準版を置いてください。
 
-- Python 3.9 以降の標準ライブラリで、三角面・四角面の辺の長さの比、退化、四角面の折り返し候補、骨への追従のずれを調べられます。
-- Blender 用の読み取り専用スクリプトを使えば、変形後の座標や三角形同士の交差候補も取得できます。
+## 計測ツール（オプション）
 
-[計測ガイドと使用例](skills/human-joint-deformation/references/measurement.md)
+[計測ツールをダウンロード](https://github.com/lllegss/human-joint-deformation/releases/latest/download/human-joint-deformation-measurements.zip) · [計測ガイドと使用例](measurements/README.md)
 
-## テスト
+数値で確認したい場合に、標準版とは別の場所に展開します。
 
-リポジトリのルートで実行します。後者は Blender が使える場合のみ実行してください。
+- Python 3.9 以降の標準ライブラリで、面のつぶれ、四角面の折り返し候補、骨への追従のずれを調べられます。
+- Blender 用の読み取り専用スクリプトで、変形後の座標や三角形同士の交差候補を取得できます。
 
-```sh
-python -m unittest discover -s tests -v
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/blender_smoke.py
-```
+GitHub の「Code → Download ZIP」と「Source code」には計測ツールも含まれます。標準版だけを使う場合は、冒頭のリンクから入手してください。
 
 ## ライセンス
 

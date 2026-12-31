@@ -1,10 +1,14 @@
-# 関節の変形を測るとき
+# Human Joint Deformation 計測ツール（オプション）
+
+関節の変形を数値で調べたいときに使う。標準スキルと別のフォルダに展開し、必要なスクリプトを読み込む。標準スキルへの追加や上書きは不要。計測結果は、目で確認する箇所を絞るために使う。
+
+Standalone diagnostics for Human Joint Deformation. Extract this package separately. For mesh checks, run the example below from `scripts/` with Python 3.9 or later. The Blender adapter requires Blender's own Python environment.
 
 操作量、カメラ、体形をそろえ、同じ部位の基本姿勢・曲げの途中・最大屈曲・戻りを比較する。肩なら鎖骨と肩甲骨、股関節なら骨盤の動きも確認する。体全体の移動を関節のずれに含めない。
 
 ## 共通の計測
 
-[scripts/joint_probe.py](../scripts/joint_probe.py) は Python 3.9 以降の標準ライブラリで動く。スキルの `scripts` フォルダから実行する例。
+[scripts/joint_probe.py](scripts/joint_probe.py) は Python 3.9 以降の標準ライブラリで動く。展開した計測ツールの `scripts` フォルダで Python を起動し、次の例を実行する。
 
 ```python
 import joint_probe as jp
@@ -28,7 +32,7 @@ assert jp.face_metrics(points, faces)[0]["folded"]
 
 ## Blender で直接読む場合
 
-[blender_probe.py](../scripts/blender_probe.py) は Blender 内の Python 専用。現在のシーンを読み取る。両方のスクリプトがあるディレクトリを Python の検索先に含める。次の変数は対象モデルに合わせる。
+[blender_probe.py](scripts/blender_probe.py) は Blender 内の Python 専用。現在のシーンを読み取る。計測ツールの `scripts` フォルダを Blender 内の Python の検索先に含める。次の変数は対象モデルに合わせる。
 
 - `mesh` と `rig` はメッシュとアーマチュアのオブジェクト。評価前後で頂点・面の対応が保たれるものを使う。
 - `ids` は調べる範囲の頂点番号リスト。`groups` は任意の本数の骨名と各骨に追従させたい頂点番号リストの辞書。
@@ -58,3 +62,12 @@ print(bp.measure(rest, posed, groups))
 遠位の骨の頭が関節中心でローカル +Y が末端方向のとき、`bp.bands(rest, ids, proximal, distal, distance=20, half_width=6, radius=32)` で両側の頂点群を作れる。引数の骨名と寸法は各リグに合わせる。軸や支点が異なるときは手動で頂点群を選ぶ。
 
 同じ支点・軸で半角追従する補助骨を使う場合、両端の寄与を a, b として、両方から h/2 ずつ補助骨へ移せば総和を保てる。0 ≤ h ≤ 2 min(a,b) の範囲で試す。小角度での近似なので、深く曲げたときとひねりを加えたときも確認する。
+
+## 計測ツールの動作確認
+
+この README があるフォルダで実行する。2行目は Blender を利用する場合のみ実行する。テスト用の形状を作るため、人体モデルの読み込みは不要。
+
+```sh
+python -m unittest discover -s tests -v
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/blender_smoke.py
+```

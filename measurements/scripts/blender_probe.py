@@ -1,4 +1,4 @@
-"""Optional read-only adapter for Blender. See references/measurement.md."""
+"""Optional read-only adapter for Blender. See ../README.md."""
 
 from math import isfinite
 from operator import index

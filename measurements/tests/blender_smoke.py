@@ -5,7 +5,7 @@ import sys
 import bpy
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "human-joint-deformation" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import joint_probe as jp
 import blender_probe as bp
 
