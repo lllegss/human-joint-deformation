@@ -48,10 +48,6 @@
 
 GitHub の「Code → Download ZIP」と「Source code」には計測ツールも含まれます。スキルだけを使う場合は、冒頭のリンクから入手してください。
 
-## 研究とシミュレーションの参考例
-
-曲がる順番の例は[素早い握りと開き](https://doi.org/10.3390/biomimetics8020244)と[円筒の把持](https://pubmed.ncbi.nlm.nih.gov/22526512/)を参照してください。軟部組織の参考例は、接触の分担を試せる [OpenOPPAI](https://openoppai.com/) と胸部の揺れを計算する [NatuPy](https://github.com/mino-minomushi/NatuPy) です。どちらもシミュレーションで、NatuPy は接触を扱いません。
-
 ## ライセンス
 
 本文と付属コードは [MIT ライセンス](LICENSE) です。人体モデル、リグ、制作データは含みません。

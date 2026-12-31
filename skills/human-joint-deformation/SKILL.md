@@ -1,7 +1,7 @@
 ---
 name: human-joint-deformation
 license: MIT
-description: "Review and improve joint deformation in rigged 3D human characters. Use for skinning, bone motion, edge loops, pinching, twisting, finger and toe collapse, joint limits, curl timing and soft-tissue contact in 3D tools and game engines. Distinguish base-pose penetration, natural skin folds and individual faces that buckle."
+description: "Review and improve joint deformation in rigged 3D human characters. Use for skinning, bone motion, edge loops, pinching, twisting, finger and toe collapse, joint limits, curl timing and self-contact in 3D tools and game engines. Distinguish base-pose penetration, natural skin folds and individual faces that buckle."
 ---
 
 # Human Joint Deformation
@@ -35,12 +35,7 @@ Honor any stricter intersection requirements of the intended use, such as cloth 
 ## Diagnose flattened fingers and toes
 
 - **Trace the controls to the bones.** Combine a group stroke with an individual edit, go beyond the preset and return. Check final rotations after limits, IK and helper bones. Test locked digits, both sides and extension. When changing limits, keep stored values separate from evaluated angles. Verify that disabling limits restores the previous range, path and saved poses.
-- **Match timing to the task.** In a rapid fist closure the middle joint (PIP) can lead, with the knuckle (MCP) or end joint (DIP) leading on release. For a cylinder grip try a later DIP onset. Separate thumb opposition from flexion and check which way the pad faces. Distinguish the big toe's IP joint from the lesser toes' PIP and DIP. Set upward and downward travel at the toe base (MTP) independently. Test a curl led by the tip with modest MTP flexion, both unloaded and against the floor. Compare onset, progress and final angle separately. Allow different tasks to use different sequences and ranges.
+- **Compare progress within a group stroke.** In the tested fist control the middle joint (PIP) progressed faster than the knuckle (MCP) and end joint (DIP) early in closure. The reverse held during release. The cylinder grip control delayed DIP flexion. Track thumb opposition separately from tip flexion. At equal input, compare the fraction of each joint's travel from start to target, accounting for different angle ranges.
+- **Check toe curl and extension separately.** In the tested curl the big toe's IP and the lesser toes' DIP and PIP led with modest downward flexion at the base (MTP). Compare the pads off the floor and in contact. Check that the curl unwinds before the toes lift. Adapt these control examples to the motion at hand.
 - **Track sections up to the nail.** Sample several dorsal and pad point pairs along each phalanx on the displayed rest surface. Exclude nails and neighboring digits. Follow the same vertices or triangle barycentric coordinates. Join adjacent pair midpoints to estimate the local axis. Project each span perpendicular to it to exclude lengthwise sliding. Measure width separately. Record the worst section and the bend angle where it occurs.
 - **Isolate bone placement and weighting.** Inspect sections at several points along each phalanx, excluding tip handles. Check clearance inside that digit's own skin. Subtract bone radius when known. Vary estimated radii to test sensitivity and avoid imposing them as a skin displacement floor. If the axis already lies outside at rest, recheck alignment and correspondence. For collapse during bending, inspect distant bone influences and the transition from shared webbing to independent pads. Compare the original with a weights-only edit at identical bone angles. Change skinning methods separately and check webbing, dorsal roundness, adjacent digits and runtime cost.
-
-## Review soft-tissue contact and motion
-
-Separate the unloaded shape, sustained pressure and motion after release. For an upper arm against the chest or a thigh against the abdomen, track the contact patch and surrounding curves while preserving the underlying bones and attachments. When both sides yield, try dividing one indentation between them according to compliance. Applying the full correction twice can open a gap. Against a rigid support, assign the deformation to the body.
-
-Compare lost volume with surrounding bulges and check for new protrusions. Replay identical input to compare an existing spring with a multi-point response in isolation. Inspect settling, frame-rate sensitivity and interaction cost. Label estimates and simplified simulations separately from measured data.

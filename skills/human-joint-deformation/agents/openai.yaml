@@ -1,4 +1,4 @@
 interface:
   display_name: "Human Joint Deformation"
-  short_description: "Review joint motion, digit collapse and soft-tissue contact"
+  short_description: "Review joint motion, finger and toe curl, and skin folds"
   default_prompt: "Use $human-joint-deformation to compare the base pose, bend and return, then identify which contacts to keep and which deformations to fix."

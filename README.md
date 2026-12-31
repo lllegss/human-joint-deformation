@@ -45,10 +45,6 @@ Use the [digit thickness check](measurements/README.md#finger-and-toe-thickness)
 
 GitHub's **Code → Download ZIP** and **Source code** archives include the optional tools. Use the links at the top of this page for the skill alone.
 
-## Examples from research and simulation
-
-For timing examples, compare [rapid grip and release](https://doi.org/10.3390/biomimetics8020244) with [cylinder grip](https://pubmed.ncbi.nlm.nih.gov/22526512/). For soft tissue, [OpenOPPAI](https://openoppai.com/) demonstrates contact sharing and [NatuPy](https://github.com/mino-minomushi/NatuPy) models chest motion. These are simulation references. NatuPy does not model touch.
-
 ## License
 
 The instructions and code are available under the [MIT License](LICENSE). The downloads contain no character meshes, rigs or production assets.
