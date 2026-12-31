@@ -1,0 +1,4 @@
+interface:
+  display_name: "人体関節の変形と折れ込み"
+  short_description: "人体の関節を動かし、自然な折れ込みと修正すべき面の変形を見分ける"
+  default_prompt: "$human-joint-deformation を使って、人体モデルの基本姿勢と曲げた途中・戻りを比べ、残す接触と直すべき変形を教えてください。"
