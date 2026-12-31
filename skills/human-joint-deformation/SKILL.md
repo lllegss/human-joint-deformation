@@ -1,33 +1,33 @@
 ---
 name: human-joint-deformation
 license: MIT
-description: "3D人体モデルの関節を曲げたときの形、食い込み、ねじれ、ウェイトやエッジループを評価・調整する。基本姿勢の貫通、自然な皮膚の折れ込み、面の破綻を区別する。Use for human character rigging, skinning, joint deformation and self-contact across 3D tools and game engines."
+description: "Review and improve joint deformation in rigged 3D human characters. Use for skinning, bone motion, edge loops, pinching, twisting and self-contact in 3D tools and game engines. Distinguish base-pose penetration, natural skin folds and individual faces that buckle."
 ---
 
-# 人体関節の変形と折れ込み
+# Human Joint Deformation
 
-**骨に近い部分の形を保ち、柔らかい部分が寄って戻る動きを見る。** 交差の件数だけで良し悪しを決めない。
+**Preserve the shape over bony landmarks. Watch soft tissue compress and release.** An intersection count alone cannot tell you whether a bend looks natural.
 
-## 三つに分けて判断する
+## Separate three kinds of evidence
 
-| 対象 | 見るところ |
+| What to inspect | What to look for |
 |---|---|
-| 基本姿勢 | 使う体形のままポーズを戻す。意図した接触と貫通、元からある問題と変更で生じた問題を分ける。 |
-| 動作中の接触 | 圧縮側の折れ目に収まり、輪郭を壊さず、伸ばすと滑らかに解ける重なりは残す。外側への突き抜け、隙間、急な跳び、戻らない変形は調べる。 |
-| 面そのもの | 交差がなくても、尖りや段差の位置で辺の伸縮、面のつぶれ・ねじれ・裏返りを確認する。陰影だけが変わる場合は法線や表示設定も調べる。 |
+| Base pose | Return to the base pose without changing the body shape. Distinguish intended contact from penetration. Check which problems existed before the edit and which appeared afterward. |
+| Contact during motion | Keep overlap that stays inside the crease on the compressed side, preserves the silhouette and releases smoothly. Investigate surfaces poking through the outside, gaps, sudden jumps and distortion that persists on the way back. |
+| Individual faces | A face can buckle without intersecting another face. At a spike or step, check edge stretch and compression, collapsed faces, twisting and flipped faces. If only the shading changes, inspect normals and display settings. |
 
-布や物理の衝突判定、立体出力など、交差に制約のある用途ではその条件を優先する。
+Honor any stricter intersection requirements of the intended use, such as cloth simulation, collision detection or 3D printing.
 
-## 比べてから直す
+## Compare before editing
 
-1. 元版と候補を同じ体形・姿勢・視点で比べる。基本姿勢から問題の姿勢まで動かして戻す。途中で引っかかる区間は細かく刻み、別の角度からも見る。静止画しかない場合は動きや内部構造を断定しない。
-2. 比較だけの依頼では編集しない。編集は別コピーの対象部位に限り、顔や指定された保護範囲を維持する。回転中心、軸、隣接する骨の連動を確認し、既存の補正や補助骨の影響を一つずつ切り分ける。
-3. まず補正を足さず、原因に応じて既存のループの流れ・間隔、面の縦横比、ウェイトの移り変わりを整える。総ウェイトと対象外の寄与を保つ。頂点追加や接続変更は必要な範囲に絞り、UV・属性・モーフ・頂点番号への影響を先に確認する。
-4. 左右、ひねり、別の動作でも比較する。改善が確認できた変更だけ残す。補正を追加するのは、許可があり、実際に破綻が残った箇所に限る。保存後は再読込し、必要に応じて出力先でも動かす。確認した範囲、残した接触、未解決の問題を伝える。
+1. Compare the original and candidate with the same body shape, pose and camera. Move from the base pose through the problem pose and back. Take smaller steps around any hitch and inspect it from another angle. With still images alone, leave motion and hidden geometry unconfirmed.
+2. For a review request, leave the model unchanged. When editing, work on a copy, limit changes to the requested region and protect the face and any other specified areas. Check joint centers, rotation axes and how adjacent bones move together. Isolate the effects of existing correctives and helper bones one at a time.
+3. Start without adding correctives. Let the cause guide changes to existing edge flow, loop spacing, face aspect ratios and weight transitions. Preserve each vertex's total weight and the influence of unrelated bones. Before adding vertices or changing connectivity, check the impact on UVs, attributes, morph targets and vertex IDs. Keep topology changes local.
+4. Retest both sides, twists and other relevant motions. Keep only changes that show an improvement. Add a corrective only with permission and only where a visible problem remains. Reopen the saved copy and test it in the target application when relevant. Report what you checked, which contacts you kept and what remains unresolved.
 
-## 部位に合わせた試し方
+## Test the joint in context
 
-- 肩・股関節は、片側だけ動かす場合と両側を動かす場合を比べる。腕を上げた肩先のくぼみや、開脚・しゃがみで中央が片側へ引かれる様子を見る。
-- 肘・膝・手足の指は、深く曲げた内側の谷と外側の厚みを一緒に見る。連続する関節は一つずつ曲げた後、組み合わせて試す。
-- 手首・足首は、曲げ伸ばしに横曲げやひねりを組み合わせる。手や足まで広くたわむ場合は、骨の影響範囲を調べる。
-- 首・背骨は、曲げと回旋が一か所に集中しないか、隣の区間との境目が急に折れないかを見る。
+- **Shoulders and hips.** Compare one side moving alone with both sides moving together. Watch for a hollow at the shoulder tip during an arm raise and for the groin midline pulling to one side during a squat or wide stance.
+- **Elbows, knees, fingers and toes.** At a deep bend, inspect the inner crease and the thickness of the outer curve together. Test joints in a chain individually, then in combination.
+- **Wrists and ankles.** Combine flexion and extension with side bends and twists. If the hand or foot bends along with the joint over a broad area, check how far the bone influences extend.
+- **Neck and spine.** Look for bending or twisting concentrated in a single segment and abrupt kinks between adjacent segments.

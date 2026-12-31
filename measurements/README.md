@@ -1,41 +1,49 @@
-# Human Joint Deformation 計測ツール（オプション）
+# Human Joint Deformation · Optional measurements
 
-関節の変形を数値で調べたいときに使う。標準スキルと別のフォルダに展開し、必要なスクリプトを読み込む。標準スキルへの追加や上書きは不要。計測結果は、目で確認する箇所を絞るために使う。
+[日本語ガイド](README.ja.md)
 
-Standalone diagnostics for Human Joint Deformation. Extract this package separately. For mesh checks, run the example below from `scripts/` with Python 3.9 or later. The Blender adapter requires Blender's own Python environment.
+Extract these tools into their own folder. They run independently of the standard skill. Use the results to choose where to look more closely.
 
-操作量、カメラ、体形をそろえ、同じ部位の基本姿勢・曲げの途中・最大屈曲・戻りを比較する。肩なら鎖骨と肩甲骨、股関節なら骨盤の動きも確認する。体全体の移動を関節のずれに含めない。
+Match the rig controls, camera and body shape across versions. Compare the same area in the base pose, partway through the bend, at full bend and on the way back. Check the clavicle and shoulder blade when testing a shoulder, and the pelvis when testing a hip. Account for movement of the whole body when measuring local drift.
 
-## 共通の計測
+## Check a mesh with Python
 
-[scripts/joint_probe.py](scripts/joint_probe.py) は Python 3.9 以降の標準ライブラリで動く。展開した計測ツールの `scripts` フォルダで Python を起動し、次の例を実行する。
+[scripts/joint_probe.py](scripts/joint_probe.py) uses only the Python 3.9+ standard library. Start Python in the extracted `scripts` folder and try this example.
 
 ```python
 import joint_probe as jp
 
-# 0 始まりの頂点番号。面の周囲を一方向にたどる順で指定する。
+# List zero-based vertex IDs in order around the face.
 points = [(0, 0, 0), (2, 0, 0), (2, 1, 0), (0, 1, 0)]
 faces = [(0, 1, 2, 3)]
 print(jp.face_metrics(points, faces)[0])
 
-# 曲げの途中で一つの隅が内側に入り込む例
+# Move one corner inward, as it might move during a bend.
 points[2] = (0.4, 0.2, 0)
 assert jp.face_metrics(points, faces)[0]["folded"]
 ```
 
-- `face_metrics(points, faces, region=None)` の入力は XYZ 座標列、三角面・四角面の頂点番号列、任意の対象頂点番号。対象頂点を一つでも含む面について、面番号をキーに結果を返す。
-- `edge_ratio` は最長辺と最短辺の比。長さゼロの辺を含むときは `None`。細長い面の偏りを探す目安で、合格値は設けない。
-- `degenerate` は辺や隅のつぶれ、`folded` は四角面の隅の法線が平均と逆を向く場合などの候補。凹面でも反応し、面全体が一緒に裏返る場合は検出できない。三角化されたデータから元の四角面のねじれは判定できない。
-- `bone_deviation(expected, actual)` は、骨に固定した仮想点と実際の同じ皮膚頂点の距離を、入力と同じ単位で集計する。順序、座標空間、単位をそろえる。中央値と90パーセンタイルを元版と比べ、柔らかい部位ではずれを許容する。
+`face_metrics(points, faces, region=None)` accepts XYZ positions and indexed triangles or quads. It returns results keyed by zero-based face ID. Pass vertex IDs as `region` to include only faces that have at least one selected vertex.
 
-頂点や面の順序が変わる出力では、番号をそのまま対応付けない。三角形同士の交差は使用環境の検出機能があれば併用する。相互に離れた面同士の接触と、隣接する面の局所的なつぶれを分けて記録する。
+| Result | How to read it |
+|---|---|
+| `edge_ratio` | Longest edge divided by shortest edge, or `None` if an edge has zero length. Look for clusters of stretched faces. There is no universal cutoff. |
+| `degenerate` | An edge or corner has collapsed, or the corner edges are effectively collinear. |
+| `folded` | A quad's corner normals cancel out or a corner normal points against their average. A concave quad can trigger this warning. A single pose cannot establish that a whole face flipped as a unit. Triangulated input cannot reveal how the original quad twisted. |
 
-## Blender で直接読む場合
+`bone_deviation(expected, actual)` compares positions rigidly attached to a bone with the corresponding skinned vertices. Match the point order, coordinate space and units. Compare the median and 90th percentile with the original. Allow soft tissue to move relative to the bone. The output uses the input units.
 
-[blender_probe.py](scripts/blender_probe.py) は Blender 内の Python 専用。現在のシーンを読み取る。計測ツールの `scripts` フォルダを Blender 内の Python の検索先に含める。次の変数は対象モデルに合わせる。
+If an export changes vertex or face order, establish the correspondence again before comparing IDs. Track contact between separate surfaces independently from buckling in neighboring faces.
 
-- `mesh` と `rig` はメッシュとアーマチュアのオブジェクト。評価前後で頂点・面の対応が保たれるものを使う。
-- `ids` は調べる範囲の頂点番号リスト。`groups` は任意の本数の骨名と各骨に追従させたい頂点番号リストの辞書。
+## Inspect a pose in Blender
+
+[scripts/blender_probe.py](scripts/blender_probe.py) reads the current scene using Blender's Python environment. Add the extracted `scripts` folder to the Python search path in Blender. Set the following variables for your model.
+
+- `mesh` and `rig` are the mesh and armature objects. Use a modifier stack that preserves vertex and face correspondence.
+- `ids` lists the vertex IDs in the region of interest.
+- `groups` maps each bone name to the vertex IDs you expect to follow it.
+
+Run the first block in the base pose.
 
 ```python
 import joint_probe as jp
@@ -44,10 +52,13 @@ import blender_probe as bp
 def capture():
     return bp.snapshot(mesh, rig, groups.keys())
 
-# 基本姿勢で記録する
 rest = capture()
 pairs_before = bp.crossings(rest, ids)
-# 対象リグでポーズを変えてから、以下を実行する
+```
+
+Change the pose on the same rig, then run the next block in the same Python session.
+
+```python
 posed = capture()
 pairs_after = bp.crossings(posed, ids)
 metrics = jp.face_metrics(posed["points"], posed["faces"], ids)
@@ -55,17 +66,19 @@ suspects = [i for i, m in metrics.items() if m["degenerate"] or m["folded"]]
 print(bp.measure(rest, posed, groups))
 ```
 
-骨を測らない場合は `bp.snapshot(mesh)` だけでよい。寸法は mm。必要に応じて `mm_per_unit` を指定する。`crossings` は共有頂点のない三角形の交差候補を返す。片方だけが選択範囲にかかる組も含む。交差の深さや見え方は別途確認する。
+For geometry alone, use `bp.snapshot(mesh)` and skip `bp.measure`. Positions are in world millimeters. Set `mm_per_unit` if you need to override the scene scale.
 
-## 補助骨のある手首など
+`crossings` returns candidate pairs of intersecting triangles that share no vertices. Only one triangle in a pair needs to touch the selected region. Check penetration depth, visibility and release during motion separately.
 
-遠位の骨の頭が関節中心でローカル +Y が末端方向のとき、`bp.bands(rest, ids, proximal, distal, distance=20, half_width=6, radius=32)` で両側の頂点群を作れる。引数の骨名と寸法は各リグに合わせる。軸や支点が異なるときは手動で頂点群を選ぶ。
+## Test a wrist with a helper bone
 
-同じ支点・軸で半角追従する補助骨を使う場合、両端の寄与を a, b として、両方から h/2 ずつ補助骨へ移せば総和を保てる。0 ≤ h ≤ 2 min(a,b) の範囲で試す。小角度での近似なので、深く曲げたときとひねりを加えたときも確認する。
+If the distal bone starts at the joint center and its local +Y axis points down the limb, try `bp.bands(rest, ids, proximal, distal, distance=20, half_width=6, radius=32)`. This selects a band of vertices on each side of the joint. Set the bone names and dimensions for your rig. Select vertices manually if the pivot or axis convention differs.
 
-## 計測ツールの動作確認
+For a helper that follows half the rotation about the same pivot and axis, let the two original weights be `a` and `b`. Transfer `h/2` from each to the helper to preserve the total, with `0 ≤ h ≤ 2 min(a, b)`. This approximates the original motion at small angles. Retest deep bends and twists.
 
-この README があるフォルダで実行する。2行目は Blender を利用する場合のみ実行する。テスト用の形状を作るため、人体モデルの読み込みは不要。
+## Run the tests
+
+Run these commands from the folder containing this README. The second command is for Blender users. The tests construct their own geometry.
 
 ```sh
 python -m unittest discover -s tests -v
