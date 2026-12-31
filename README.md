@@ -31,6 +31,8 @@ Both editions use the same skill name. To switch languages, check for local chan
 
 > $human-joint-deformation Improve the hollow at the tip of the shoulder as the arm lifts. Protect the original and the face. Check how the clavicle, shoulder blade and upper arm move together before adding any correctives.
 
+> $human-joint-deformation My little toe flattens only when I combine the group curl with an individual edit. Compare the final joint angles and pad thickness with limits on and off, in the air and on the floor.
+
 To move the rig or edit the mesh directly, the assistant needs access to the model and a compatible tool.
 
 ## Optional measurements
@@ -39,7 +41,13 @@ To move the rig or edit the mesh directly, the assistant needs access to the mod
 
 Extract these tools separately if you need numbers. The Python 3.9+ module checks for collapsed faces, possible quad folds and deviations from bone motion. The read-only Blender adapter captures evaluated geometry and finds candidate intersections between triangles.
 
+Use the [digit thickness check](measurements/README.md#finger-and-toe-thickness) to locate the thinnest section during a curl.
+
 GitHub's **Code → Download ZIP** and **Source code** archives include the optional tools. Use the links at the top of this page for the skill alone.
+
+## Examples from research and simulation
+
+For timing examples, compare [rapid grip and release](https://doi.org/10.3390/biomimetics8020244) with [cylinder grip](https://pubmed.ncbi.nlm.nih.gov/22526512/). For soft tissue, [OpenOPPAI](https://openoppai.com/) demonstrates contact sharing and [NatuPy](https://github.com/mino-minomushi/NatuPy) models chest motion. These are simulation references. NatuPy does not model touch.
 
 ## License
 

@@ -6,6 +6,16 @@ Extract these tools into their own folder. They run independently of the standar
 
 Match the rig controls, camera and body shape across versions. Compare the same area in the base pose, partway through the bend, at full bend and on the way back. Check the clavicle and shoulder blade when testing a shoulder, and the pelvis when testing a hip. Account for movement of the whole body when measuring local drift.
 
+## Finger and toe thickness
+
+Save this example as `samples.json` and run `python scripts/digit_thickness.py samples.json` from this folder. [digit_thickness.py](scripts/digit_thickness.py) uses Python 3.9+ and its standard library.
+
+```json
+{"little":{"rest":[[[0,1,0],[0,-1,0]],[[0,1,1],[0,-1,1]],[[0,1,2],[0,-1,2]]],"posed":[[[0,1,0],[0,-1,0]],[[0,0.5,1],[0,-0.5,1]],[[0,1,2],[0,-1,2]]]}}
+```
+
+For each label supply at least three ordered pairs of XYZ points, base to tip. Match the same skin locations, units and scale across poses. The two end pairs only estimate direction. Each interior span is projected perpendicular to the line between its neighboring midpoints. Here `thinnest` gives index 1 (zero-based), ratio 0.5. Compare width in a separate series. At a tight fold sample more densely and inspect the section visually. A ratio alone cannot reveal a flipped face or a change in contact.
+
 ## Check a mesh with Python
 
 [scripts/joint_probe.py](scripts/joint_probe.py) uses only the Python 3.9+ standard library. Start Python in the extracted `scripts` folder and try this example.
